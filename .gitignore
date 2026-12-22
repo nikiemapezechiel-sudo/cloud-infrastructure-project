@@ -1,0 +1,21 @@
+# Variables d'environnement et secrets
+.env
+.env.*
+
+# Autoriser le modèle de configuration
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.log
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Système
+.DS_Store
+Thumbs.db
