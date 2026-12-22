@@ -34,6 +34,41 @@ Les services communiquent à travers le réseau Docker créé automatiquement pa
 
 Nginx reçoit les requêtes HTTP et les transmet à l'application Flask. Flask communique ensuite avec PostgreSQL pour accéder aux données.
 
+## Sécurité et durcissement des conteneurs
+
+Une attention particulière a été portée à la sécurisation de l'infrastructure Docker, notamment du conteneur hébergeant l'application Flask.
+
+### Mesures de sécurité appliquées
+
+- **Exécution sans privilèges root :** utilisation d'un utilisateur non privilégié (`appuser`) pour exécuter l'application.
+- **Suppression des capacités Linux :** utilisation de `cap_drop: ALL` afin de supprimer les capacités Linux du conteneur.
+- **Prévention de l'acquisition de nouveaux privilèges :** activation de `no-new-privileges:true`.
+- **Système de fichiers en lecture seule :** activation de `read_only: true` pour empêcher les modifications du système de fichiers principal.
+- **Répertoire temporaire isolé :** utilisation de `tmpfs` pour fournir un espace temporaire accessible en écriture dans `/tmp`.
+- **Limitation des processus :** configuration de `pids_limit: 100`.
+- **Limitation de la mémoire :** configuration de `mem_limit: 512m`.
+- **Limitation du processeur :** configuration de `cpus: 1.0`.
+
+### Protection de l'accès réseau
+
+- L'application Flask est accessible uniquement à travers le reverse proxy Nginx sur le réseau Docker.
+- Le port PostgreSQL (5432) n'est pas publié sur l'hôte.
+- Seul le port HTTP 8080 de Nginx est exposé sur l'hôte.
+
+### Surveillance et contrôle de santé
+
+Un mécanisme `healthcheck` Docker permet de vérifier périodiquement l'état de l'application.
+
+L'endpoint `/health` contrôle :
+- le fonctionnement de l'application Flask ;
+- la disponibilité de la base de données PostgreSQL.
+
+### Vérifications réalisées
+
+Les protections ont été vérifiées à l'aide de commandes Docker (`docker inspect`, `docker exec`) et de tests fonctionnels.
+
+Les endpoints `/health` et `/db-test` ont également été testés avec succès après l'application des mesures de sécurisation.
+
 ## 3. Technologies utilisées
 
 | Technologie | Rôle |

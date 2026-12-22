@@ -4,6 +4,18 @@ services:
     build: ./app
     container_name: cloud-app
     restart: unless-stopped
+# Limitation des ressources
+    pids_limit: 100
+    mem_limit: 512m
+    cpus: 1.0
+    read_only: true
+    tmpfs:
+      - /tmp
+
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       DB_HOST: database
       DB_PORT: 5432
@@ -22,6 +34,7 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+
   database:
     image: postgres:16
     container_name: cloud-database
@@ -30,8 +43,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-      - "5432:5432"
+    
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
