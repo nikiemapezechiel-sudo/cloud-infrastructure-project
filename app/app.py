@@ -25,9 +25,24 @@ def accueil():
 
 @app.route("/health")
 def health():
-    return jsonify({
-        "status": "healthy"
-    })
+    try:
+        with get_db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1;")
+                cur.fetchone()
+
+        return jsonify({
+            "application": "healthy",
+            "database": "healthy",
+            "status": "healthy"
+        })
+
+    except Exception:
+        return jsonify({
+            "application": "healthy",
+            "database": "unavailable",
+            "status": "unhealthy"
+        }), 503
 
 @app.route("/db-test")
 def db_test():
